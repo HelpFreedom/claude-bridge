@@ -66,8 +66,18 @@ function die(msg, code) {
   process.exit(code || 0);
 }
 
+// Режимы терминала, включённые Claude Code, уходят в наш реальный TTY как есть.
+// При отсоединении сессия остаётся жива и сбросить их некому — терминал так и
+// продолжит репортить мышь и ждать bracketed paste. Снимаем сами.
+const TERM_RESET =
+  '\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1005l\x1b[?1006l\x1b[?1015l' + // мышь
+  '\x1b[?2004l' +  // bracketed paste
+  '\x1b[?1l\x1b>' + // курсорные клавиши и keypad — в нормальный режим
+  '\x1b[?25h\x1b[0m'; // показать курсор, сбросить атрибуты
+
 function cleanup() {
   if (raw && process.stdin.isTTY) process.stdin.setRawMode(false);
+  if (process.stdout.isTTY) { try { process.stdout.write(TERM_RESET); } catch {} }
 }
 
 function send(obj) { ws.send(JSON.stringify(obj)); }
