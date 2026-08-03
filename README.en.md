@@ -189,7 +189,15 @@ Set the interpreter (`sttPython`), model (`sttModel`, e.g. `large-v3`) and langu
 
 ## The `claude-mobile` CLI (on the PC)
 
-A terminal client for the same bridge — handy for managing sessions and devices from the PC itself:
+A terminal client for the same bridge — handy for managing sessions and devices from the PC itself.
+There is no separate package: it is `bridge/attach.js`, install it with a symlink:
+
+```bash
+ln -s "$PWD/bridge/attach.js" ~/.local/bin/claude-mobile
+```
+
+> `~/.local/bin` must be in your `PATH` (it already is on most distros).
+> A symlink rather than a copy — the tool updates together with the repository.
 
 ```
 claude-mobile              # new session in the current directory
